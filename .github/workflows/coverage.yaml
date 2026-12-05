@@ -30,7 +30,8 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: cran::covr@4.1.0, any::htmltools
+          # covr v4.1.0, pinned to its upstream release commit.
+          extra-packages: github::r-lib/covr@97f4b1e0fdd9c4a68f7bf93ea9343bc3e42490ce, any::htmltools
           needs: coverage
 
       - name: Generate and verify coverage outputs
