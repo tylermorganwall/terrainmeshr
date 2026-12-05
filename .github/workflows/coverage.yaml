@@ -1,0 +1,80 @@
+name: Coverage
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coverage-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    name: Measure coverage and build report
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          # covr v4.1.0, pinned to its upstream release commit.
+          extra-packages: github::r-lib/covr@97f4b1e0fdd9c4a68f7bf93ea9343bc3e42490ce, any::htmltools
+          needs: coverage
+
+      - name: Generate and verify coverage outputs
+        run: >-
+          Rscript --vanilla .github/coverage.R
+          "$RUNNER_TEMP/coverage-install"
+          "$RUNNER_TEMP/coverage-site/coverage"
+
+      - name: Show failed test output
+        if: failure()
+        run: |
+          dir="$RUNNER_TEMP/coverage-install"
+          if [ -d "$dir" ]; then
+            find "$dir" -type f -name '*.Rout*' -print -exec tail -n 150 {} \;
+          fi
+
+      - name: Upload preview
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: ${{ runner.temp }}/coverage-site/coverage/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Pages site
+        if: github.repository == 'tylermorganwall/terrainmeshr' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/coverage-site
+
+  deploy:
+    name: Publish the badge and HTML report
+    if: github.repository == 'tylermorganwall/terrainmeshr' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: measure
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}coverage/
+    steps:
+      - name: Deploy coverage site
+        id: deployment
+        uses: actions/deploy-pages@v4
