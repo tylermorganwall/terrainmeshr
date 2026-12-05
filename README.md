@@ -1,9 +1,3 @@
----
-output: github_document
-editor_options: 
-  chunk_output_type: console
----
-
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
 
@@ -16,7 +10,7 @@ editor_options:
 [![Coverage](https://tylermorganwall.github.io/terrainmeshr/coverage/coverage.svg)](https://tylermorganwall.github.io/terrainmeshr/coverage/)
 <!-- badges: end -->
 
-*terrainmesher* is an R package to simplify dense height fields/terrain maps by constrained Delunay Triangulation, using methods the methods described by [Fast Polygonal Approximation of Terrains and Height Fields (PDF)](https://www.mgarland.org/files/papers/scape.pdf) Michael Garland and Paul S. Heckbert (1995) and based on code from the [hmm library](https://github.com/fogleman/hmm) written by [Michael Fogleman](https://www.michaelfogleman.com/projects/hmm/).
+`terrainmeshr` uses constrained Delaunay triangulation to simplify dense terrain height fields. It implements methods from [Fast Polygonal Approximation of Terrains and Height Fields (PDF)](https://www.mgarland.org/files/papers/scape.pdf) by Michael Garland and Paul S. Heckbert (1995) and uses code from the [hmm library](https://github.com/fogleman/hmm) written by [Michael Fogleman](https://www.michaelfogleman.com/projects/hmm/).
 
 ## Installation
 
@@ -239,6 +233,6 @@ We see that there is only a small perceivable difference between the two models,
 
 ## Coverage
 
-The coverage badge links to the line-by-line report from the latest successful master build. Pull requests produce a downloadable SVG and HTML preview (unzip the full artifact before opening index.html) in the [Coverage workflow](https://github.com/tylermorganwall/terrainmeshr/actions/workflows/coverage.yaml).
+Download the `coverage-report` artifact from a successful [Coverage run](https://github.com/tylermorganwall/terrainmeshr/actions/workflows/coverage.yaml), unzip it, and open `index.html` for line-by-line results. Once GitHub Pages is enabled, the badge links to the latest published report.
 
 For the first publication, set the repository’s GitHub Pages **Source** to **GitHub Actions**, then run Coverage on master. Pull requests never deploy to Pages.
